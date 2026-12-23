@@ -52,18 +52,16 @@
         }
       },
       "extensions": [
-        // "bmewburn.vscode-intelephense-client",
-        "DEVSENSE.phptools-vscode",
+        "bmewburn.vscode-intelephense-client",
         "dbaeumer.vscode-eslint",
         "EditorConfig.EditorConfig",
         "esbenp.prettier-vscode",
         "junstyle.php-cs-fixer",
         "mads-hartmann.bash-ide-vscode",
         "ms-azuretools.vscode-containers",
-        // "neilbrayfield.php-docblocker",
         "redhat.vscode-xml",
-        "stylelint.vscode-stylelint"
-        // "xdebug.php-debug"
+        "stylelint.vscode-stylelint",
+        "xdebug.php-debug"
       ]
     }
   },
