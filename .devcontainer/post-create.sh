@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-shopt -s globstar nullglob
 
 USERNAME="vscode"
 BASE_DIR=$(pwd)
@@ -35,40 +34,24 @@ sudo php "${WEB_DIR}/installation/joomla.php" install \
     --public-folder=""
 echo "✅ Joomla installed."
 
-echo "--> Building the template..."
-npm run build
-echo "✅ Build completed."
+echo "--> Building assets and template package..."
+npm run package
+echo "✅ Package built."
 
-echo "--> Adding symbolic links for files and directories..."
-sudo ln -snf "${BASE_DIR}/govbr" "${WEB_DIR}/templates/govbr"
-sudo ln -snf "${BASE_DIR}/govbr/media" "${WEB_DIR}/media/templates/site/govbr"
+echo "--> Installing GovBR template from built package..."
+sudo php "${JOOMLA_CLI}" extension:install --path="${BASE_DIR}/build/tpl_govbr.zip"
+echo "✅ GovBR template installed."
+
+echo "--> Replacing installed files with symbolic links for live development..."
+sudo rm -rf "${WEB_DIR}/templates/govbr" "${WEB_DIR}/media/templates/site/govbr"
+sudo ln -snf "${BASE_DIR}/src/templates/govbr" "${WEB_DIR}/templates/govbr"
+sudo ln -snf "${BASE_DIR}/src/media/templates/site/govbr" "${WEB_DIR}/media/templates/site/govbr"
 
 sudo mkdir -p "${WEB_DIR}/plugins/console"
-sudo ln -snf "${BASE_DIR}/cli" "${WEB_DIR}/plugins/console/govbr"
-
-language_files=(
-    "${BASE_DIR}"/cli/language/**/*.ini
-    "${BASE_DIR}"/govbr/language/**/*.ini
-)
-
-for language_file in "${language_files[@]}"; do
-    target_dir="${WEB_DIR}/language"
-    clean_path="${language_file#*/language/}"
-    lang_code=$(dirname "${clean_path}")
-
-    if [[ "$language_file" == *"/cli/language/"* ]]; then
-        target_dir="${WEB_DIR}/administrator/language"
-    fi
-
-    sudo mkdir -p "${target_dir}/${lang_code}"
-    sudo ln -sf "${language_file}" "${target_dir}/${clean_path}"
-done
-echo "✅ Symbolic links added."
-
-echo "--> Installing the GovBR extensions..."
+sudo ln -snf "${BASE_DIR}/tools/plugins/console/govbr" "${WEB_DIR}/plugins/console/govbr"
 sudo php "${JOOMLA_CLI}" extension:discover
 sudo php "${JOOMLA_CLI}" extension:discover:install
-echo "✅ GovBR extensions installed."
+echo "✅ Symbolic links and dev CLI ready."
 
 echo "--> Configuring the GovBR template..."
 sudo php "${JOOMLA_CLI}" govbr:template:configure
@@ -80,13 +63,11 @@ sudo php "${JOOMLA_CLI}" config:set error_reporting=maximum
 echo "✅ Development settings applied."
 
 echo "--> Setting group ownership and permissions..."
-sudo chmod a+x "${BASE_DIR}"
+chmod a+x "${BASE_DIR}"
+chmod -R u=rwX,go=rX "${BASE_DIR}/src" "${BASE_DIR}/tools"
 
-sudo find "${BASE_DIR}/govbr" "${BASE_DIR}/cli" \
-    -type d -perm 755 -o -type f -perm 644
-
-sudo chown -R "${USERNAME}":www-data "${WEB_DIR}"
-sudo chmod -R g+rws "${WEB_DIR}"
+sudo chown -Rh "${USERNAME}":www-data "${WEB_DIR}"
+sudo chmod -R g+rwX "${WEB_DIR}"
 echo "✅ Permissions applied."
 
 echo "✅ Done!"
