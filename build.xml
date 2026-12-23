@@ -3,32 +3,56 @@
     name="govbr"
     default="build">
   <property
-      name="sourcedir"
-      value="${project.basedir}/govbr" />
+      name="stage.dir"
+      value="${project.basedir}/build/stage" />
+  <property
+      name="package.file"
+      value="${project.basedir}/build/tpl_govbr.zip" />
 
   <target
-      name="build"
-      description="Compress files">
-    <property
-        name="compressedfile"
-        value="${project.basedir}/build/govbr.tar.gz"
-        override="true" />
+      name="clean"
+      description="Clean build artifacts">
+    <delete
+        dir="${stage.dir}"
+        quiet="true" />
+    <delete
+        file="${package.file}"
+        quiet="true" />
+  </target>
+
+  <target
+      name="stage"
+      depends="clean"
+      description="Assemble template files for packaging">
+    <mkdir dir="${stage.dir}/media" />
+
+    <copy todir="${stage.dir}">
+      <fileset dir="${project.basedir}/src/templates/govbr" />
+    </copy>
+
+    <copy todir="${stage.dir}/media">
+      <fileset dir="${project.basedir}/src/media/templates/site/govbr" />
+    </copy>
 
     <copy
-        todir="${sourcedir}"
+        todir="${stage.dir}"
         overwrite="true">
       <fileset dir="${project.basedir}">
-        <include name="*.md" />
+        <include name="README.md" />
         <include name="LICENSE" />
       </fileset>
     </copy>
+  </target>
 
+  <target
+      name="build"
+      depends="stage"
+      description="Build installable Joomla template package">
+    <zip
+        destfile="${package.file}"
+        basedir="${stage.dir}" />
     <delete
-        file="${compressedfile}"
+        dir="${stage.dir}"
         quiet="true" />
-    <tar
-        destfile="${compressedfile}"
-        basedir="${sourcedir}"
-        compression="gzip" />
   </target>
 </project>

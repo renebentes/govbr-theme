@@ -255,9 +255,12 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
-# Template files
-govbr/media/
-!govbr/media/images/
+# Composer dependencies
 /vendor/
-govbr/*.md
-govbr/LICENSE
+
+# Packaging artifacts (Phing)
+/build/
+
+# Assets compilados (Vite)
+/src/media/templates/site/govbr
+!/src/media/templates/site/govbr/images/

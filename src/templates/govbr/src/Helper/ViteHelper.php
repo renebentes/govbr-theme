@@ -70,7 +70,7 @@ class ViteHelper
             '<script type="module" src="' . self::VITE_HOST . '/@vite/client"></script>'
         );
         $doc->addCustomTag(
-            '<script type="module" src="' . self::VITE_HOST . '/media/js/template.js"></script>'
+            '<script type="module" src="' . self::VITE_HOST . '/assets/js/template.js"></script>'
         );
     }
 }

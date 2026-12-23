@@ -2,10 +2,10 @@
   "name": "renebentes/govbr-theme",
   "description": "Template para Joomla baseado no Padrão Digital do Governo Brasileiro",
   "license": "GPL-2.0+",
-  "autoload": {
+  "autoload-dev": {
     "psr-4": {
-      "ReneBentes\\Templates\\GovBR\\Site\\": "govbr/src/",
-      "ReneBentes\\Plugin\\Console\\GovBR\\": "cli/src"
+      "ReneBentes\\Templates\\GovBR\\Site\\": "src/templates/govbr/src/",
+      "ReneBentes\\Plugin\\Console\\GovBR\\": "tools/plugins/console/govbr/src/"
     }
   },
   "config": {
@@ -26,10 +26,10 @@
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3.95",
     "squizlabs/php_codesniffer": "^4.0",
-    "phing/phing": "^3.0",
-    "pear/archive_tar": "^1.6"
+    "phing/phing": "^3.0"
   },
   "scripts": {
+    "build": "vendor/bin/phing",
     "cs:check": "vendor/bin/php-cs-fixer check --verbose --diff",
     "cs:fix": "vendor/bin/php-cs-fixer fix"
   }

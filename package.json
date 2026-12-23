@@ -10,20 +10,23 @@
   "scripts": {
     "build": "vite build --mode production",
     "dev": "vite",
+    "lint:css": "stylelint \"assets/scss/**/*.scss\"",
+    "lint:css:fix": "stylelint \"assets/scss/**/*.scss\" --fix",
+    "package": "npm run build && composer build",
     "preview": "vite preview",
     "start": "npm run dev"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/renebentes/joomla-govbr-theme.git"
+    "url": "git+https://github.com/renebentes/govbr-theme.git"
   },
   "author": "Rene B. Pinto",
   "license": "GPL-2.0-or-later",
   "bugs": {
-    "url": "https://github.com/renebentes/joomla-govbr-theme/issues"
+    "url": "https://github.com/renebentes/govbr-theme/issues"
   },
   "type": "module",
-  "homepage": "https://github.com/renebentes/joomla-govbr-theme#readme",
+  "homepage": "https://github.com/renebentes/govbr-theme#readme",
   "devDependencies": {
     "sass-embedded": "^1.109.0",
     "stylelint": "^18.2.0",
