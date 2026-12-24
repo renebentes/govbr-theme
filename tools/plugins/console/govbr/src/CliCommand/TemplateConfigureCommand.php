@@ -87,6 +87,14 @@ final class TemplateConfigureCommand extends AbstractCommand
         $this->setHelp(
             'Configures the installed GovBR template style. Existing values are preserved unless overridden with --param.'
         );
+
+        $this->addOption(
+            'file',
+            'f',
+            InputOption::VALUE_REQUIRED,
+            'Path to a JSON file containing template parameters'
+        );
+
         $this->addOption(
             'param',
             null,
@@ -97,13 +105,13 @@ final class TemplateConfigureCommand extends AbstractCommand
 
     protected function doExecute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
-        $io->title('Configure GovBR template');
+        $this->configureIO($input, $output);
+        $this->ioStyle->title('Configure GovBR template');
 
         $style = $this->findStyle();
 
         if ($style === null) {
-            $io->error('The GovBR site template style was not found. Install it before running this command.');
+            $this->ioStyle->error('The GovBR site template style was not found. Install it before running this command.');
 
             return self::CONFIGURATION_FAILED;
         }
@@ -112,13 +120,13 @@ final class TemplateConfigureCommand extends AbstractCommand
             $paramsJson     = trim((string) $style->params);
             $decodedParams  = json_decode($paramsJson === '' ? '{}' : $paramsJson, false, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
-            $io->error('The GovBR template style contains invalid JSON parameters: ' . $exception->getMessage());
+            $this->ioStyle->error('The GovBR template style contains invalid JSON parameters: ' . $exception->getMessage());
 
             return self::CONFIGURATION_FAILED;
         }
 
         if (!$decodedParams instanceof \stdClass) {
-            $io->error('The GovBR template style parameters must be a JSON object.');
+            $this->ioStyle->error('The GovBR template style parameters must be a JSON object.');
 
             return self::CONFIGURATION_FAILED;
         }
@@ -134,12 +142,58 @@ final class TemplateConfigureCommand extends AbstractCommand
         }
 
         $overriddenParams = [];
+        $configFile       = $this->cliInput->getOption('file');
 
-        foreach ($input->getOption('param') as $parameter) {
+        if ($configFile !== null) {
+            if (
+                !\is_string($configFile)
+                || !is_file($configFile)
+                || !is_readable($configFile)
+            ) {
+                $this->ioStyle->error(\sprintf('Configuration file not found or not readable: %s', (string) $configFile));
+
+                return self::CONFIGURATION_FAILED;
+            }
+
+            try {
+                $fileParams = json_decode(
+                    (string) file_get_contents($configFile),
+                    false,
+                    512,
+                    JSON_THROW_ON_ERROR
+                );
+            } catch (\JsonException $exception) {
+                $this->ioStyle->error('Invalid JSON in configuration file: ' . $exception->getMessage());
+
+                return self::CONFIGURATION_FAILED;
+            }
+
+            if (!$fileParams instanceof \stdClass) {
+                $this->ioStyle->error('The configuration file must contain a JSON object.');
+
+                return self::CONFIGURATION_FAILED;
+            }
+
+            foreach (get_object_vars($fileParams) as $name => $value) {
+                if (
+                    !is_scalar($value)
+                    && $value !== null
+                ) {
+                    $this->ioStyle->error(\sprintf('Parameter "%s" in configuration file must be a scalar value.', $name));
+
+                    return self::CONFIGURATION_FAILED;
+                }
+
+                $params[$name]      = $value === null ? '' : (string) $value;
+                $overriddenParams[] = $name;
+            }
+        }
+
+        foreach ($this->cliInput->getOption('param') as $parameter) {
             $separator = strpos($parameter, '=');
 
             if ($separator === false || $separator === 0) {
-                $io->error('Invalid parameter. Use --param=NAME=VALUE.');
+                $this->ioStyle->error('Invalid parameter. Use --param=NAME=VALUE.');
 
                 return self::CONFIGURATION_FAILED;
             }
@@ -155,7 +209,7 @@ final class TemplateConfigureCommand extends AbstractCommand
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
             );
         } catch (\JsonException $exception) {
-            $io->error('Could not encode the GovBR template style parameters: ' . $exception->getMessage());
+            $this->ioStyle->error('Could not encode the GovBR template style parameters: ' . $exception->getMessage());
 
             return self::CONFIGURATION_FAILED;
         }
@@ -197,19 +251,25 @@ final class TemplateConfigureCommand extends AbstractCommand
             ->clean()
         ;
 
-        $io->success(\sprintf('GovBR template style %d is now the default site style.', $styleId));
+        $this->ioStyle->success(\sprintf('GovBR template style %d is now the default site style.', $styleId));
 
         if ($appliedDefaults !== []) {
-            $io->text('Applied missing defaults: ' . implode(', ', $appliedDefaults));
+            $this->ioStyle->text('Applied missing defaults: ' . implode(', ', $appliedDefaults));
         } else {
-            $io->text('No missing defaults needed to be applied.');
+            $this->ioStyle->text('No missing defaults needed to be applied.');
         }
 
         if ($overriddenParams !== []) {
-            $io->text('Applied parameter overrides: ' . implode(', ', $overriddenParams));
+            $this->ioStyle->text('Applied parameter overrides: ' . implode(', ', $overriddenParams));
         }
 
         return self::CONFIGURATION_SUCCESSFUL;
+    }
+
+    private function configureIO(InputInterface $input, OutputInterface $output): void
+    {
+        $this->cliInput = $input;
+        $this->ioStyle  = new SymfonyStyle($input, $output);
     }
 
     private function findStyle(): ?object
