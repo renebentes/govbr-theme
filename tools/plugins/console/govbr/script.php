@@ -75,16 +75,15 @@ return new class implements ServiceProviderInterface {
                 {
                     $this->iScriptTraitPreflight($type, $parent);
 
-                    // if (!$this->checkTemplateExists()) {
-                    //     $this->app->enqueueMessage(Text::_('PLG_CONSOLE_GOVBR_INSTALLATION_TEMPLATE_NOT_FOUND'), 'error');
+                    if (!$this->checkTemplateExists()) {
+                        $this->app->enqueueMessage(Text::_('PLG_CONSOLE_GOVBR_INSTALLATION_TEMPLATE_NOT_FOUND'), 'error');
 
-                    //     return false;
-                    // }
+                        return false;
+                    }
 
                     return true;
                 }
 
-                /** */
                 public function postflight(string $type, InstallerAdapter $parent): bool
                 {
                     $this->iScriptTraitPostflight($type, $parent);
@@ -100,7 +99,13 @@ return new class implements ServiceProviderInterface {
                     return true;
                 }
 
-
+                /**
+                 * Checks if the required template exists.
+                 *
+                 * @return bool
+                 *
+                 * @since __DEPLOY_VERSION__
+                 */
                 private function checkTemplateExists(): bool
                 {
                     $query = $this->db->getQuery(true)
@@ -117,7 +122,7 @@ return new class implements ServiceProviderInterface {
                  *
                  * @param Extension $extension
                  * @return void
-
+                 *
                  * @since __DEPLOY_VERSION__
                  */
                 private function enablePlugin(Extension $extension): void
